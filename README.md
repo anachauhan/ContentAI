@@ -1,17 +1,28 @@
 # 🤖 AI Content Generator
 
-A beautiful, locally-runnable web application that turns any topic into a **blog article**, **LinkedIn post**, and **bullet-point summary** — powered by OpenAI GPT-4o mini and Flask.
+A modern web application that transforms a single topic into a **blog article**, **LinkedIn post**, and **concise summary** using Google Gemini AI. Built with Flask and a clean, responsive UI for fast and efficient content creation.
 
 ---
 
 ## ✨ Features
 
-- **Blog Article** — 300–500 word, professionally structured article with headings
-- **LinkedIn Post** — Hook-led, emoji-spiced, hashtag-closed post ready to copy-paste
-- **Key Summary** — 5 crisp bullet points distilling the core ideas
-- **One-click Copy** — Copy each section to clipboard instantly
-- **Soft Pastel UI** — Calming mint/teal design with smooth animations
-- **Responsive** — Works on desktop and mobile
+* Generate **Blog Articles** (300–500 words, well-structured)
+* Create **LinkedIn-ready posts** (engaging and formatted)
+* Get **Key Summaries** (clear bullet points)
+* **Single API call** for optimized performance
+* **Clean, minimal UI** with soft pastel design
+* Fully **responsive** (desktop + mobile)
+
+---
+
+## 🧰 Tech Stack
+
+| Layer    | Technology                           |
+| -------- | ------------------------------------ |
+| Backend  | Python, Flask                        |
+| AI       | Google Gemini API (gemini-2.5-flash) |
+| Frontend | HTML, CSS, JavaScript                |
+| Config   | python-dotenv                        |
 
 ---
 
@@ -19,202 +30,122 @@ A beautiful, locally-runnable web application that turns any topic into a **blog
 
 ```
 ai_content_app/
-├── venv/                  # Python virtual environment (not committed)
+├── app.py
 ├── services/
-│   └── generator.py       # OpenAI content generation logic
+│   ├── generator.py
+│   └── __init__.py
 ├── templates/
-│   └── index.html         # Frontend HTML
+│   └── index.html
 ├── static/
-│   ├── style.css          # Design system & styles
-│   └── script.js          # Frontend interactivity
-├── app.py                 # Flask application & routes
-├── .env                   # Your secret API key (not committed)
-├── .env.example           # Template for .env
-├── requirements.txt       # Python dependencies
+│   ├── style.css
+│   └── script.js
+├── requirements.txt
+├── .env.example
+├── .gitignore
 └── README.md
 ```
 
 ---
 
-## 🚀 Quick Start
+## 🚀 Getting Started
 
-### Step 1 — Prerequisites
-
-Make sure you have **Python 3.9+** installed.
+### 1. Clone Repository
 
 ```bash
-python --version
+git clone <your-repo-url>
+cd ai_content_app
 ```
 
----
+### 2. Create Virtual Environment
 
-### Step 2 — Activate the Virtual Environment
-
-**Windows (PowerShell):**
-```powershell
-.\venv\Scripts\Activate.ps1
+```bash
+python -m venv venv
 ```
 
-**Windows (Command Prompt):**
-```cmd
-venv\Scripts\activate.bat
+### 3. Activate Environment
+
+**Windows**
+
+```bash
+venv\Scripts\activate
 ```
 
-**macOS / Linux:**
+**macOS/Linux**
+
 ```bash
 source venv/bin/activate
 ```
 
-You should see `(venv)` in your terminal prompt after activation.
-
----
-
-### Step 3 — Install Dependencies
+### 4. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
----
+### 5. Configure Environment Variables
 
-### Step 4 — Add Your OpenAI API Key
+Create a `.env` file in the root directory:
 
-1. Copy the example env file:
-   ```bash
-   copy .env.example .env        # Windows
-   cp .env.example .env          # macOS/Linux
-   ```
-
-2. Open `.env` and replace the placeholder:
-   ```
-   OPENAI_API_KEY=sk-...your-real-key-here...
-   ```
-
-   Get your key at → https://platform.openai.com/api-keys
+```
+GEMINI_API_KEY=your_api_key_here
+```
 
 ---
 
-### Step 5 — Run the App
+### 6. Run Application
 
 ```bash
 python app.py
 ```
 
-Open your browser and go to: **http://127.0.0.1:5000**
+Open in browser: **http://127.0.0.1:5000**
 
 ---
 
 ## 🔄 Usage
 
-1. Type a topic in the input box (e.g. *"The Future of Remote Work"*)
-2. Click **Generate Content** (or press `Enter`)
-3. Watch the live loading steps as your content is crafted
-4. Read your **Blog Article**, **LinkedIn Post**, and **Summary**
-5. Click **⧉ Copy** on any card to copy to clipboard
+1. Enter a topic (e.g., *"AI in Education"*)
+2. Click **Generate**
+3. View:
+
+   * Blog Article
+   * LinkedIn Post
+   * Summary
+4. Copy content instantly
 
 ---
 
 ## ⚙️ Configuration
 
-| Variable        | Default | Description                          |
-|-----------------|---------|--------------------------------------|
-| `OPENAI_API_KEY`| —       | **Required.** Your OpenAI API key    |
-| `PORT`          | `5000`  | Port the Flask server listens on     |
-| `FLASK_DEBUG`   | `false` | Set to `true` for development mode   |
+| Variable         | Description                    |
+| ---------------- | ------------------------------ |
+| `GEMINI_API_KEY` | Required. Your Gemini API key  |
+| `PORT`           | Default: 5000                  |
+| `FLASK_DEBUG`    | Enable debug mode (true/false) |
 
 ---
 
-## 🛡️ Error Handling
+## 🔐 Security
 
-| Scenario              | Behavior                                       |
-|-----------------------|------------------------------------------------|
-| Empty topic           | Inline form validation message                 |
-| Invalid API key       | Clear 401 error message displayed              |
-| Rate limit hit        | Friendly "try again in a moment" message       |
-| Network/server error  | Generic error with the server's message        |
+* API keys stored in `.env` (never committed)
+* `.env` excluded via `.gitignore`
+* `.env.example` provided for setup reference
+* No secrets exposed in code
 
 ---
 
-## 🧰 Tech Stack
+## 🚀 Future Improvements
 
-| Layer    | Technology                    |
-|----------|-------------------------------|
-| Backend  | Python, Flask                 |
-| AI       | OpenAI Python SDK (GPT-4o mini)|
-| Config   | python-dotenv                 |
-| Frontend | HTML5, Vanilla CSS, JavaScript|
-| Fonts    | Google Fonts (Inter + Lora)   |
+* Tone & style customization
+* Content history
+* Multi-platform support (Twitter, Instagram)
+* Deployment (Render / Railway)
 
 ---
 
-## 🔐 Security & GitHub Safety
+## 👩‍💻 Author
 
-### How secrets are protected
-
-| Layer | Mechanism | Detail |
-|---|---|---|
-| Storage | `.env` file | Real key lives **only** here, on your machine |
-| Loading | `python-dotenv` | `load_dotenv()` reads `.env` before app starts |
-| Access | `os.getenv()` | Key fetched from environment, never hardcoded |
-| Validation | Startup check | App exits with clear message if key is missing |
-| Git | `.gitignore` | `.env` is blocked from ever being committed |
-| Template | `.env.example` | Safe placeholder committed → guides collaborators |
-
-### What is (and isn't) committed to Git
-
-```
-✅  Committed (safe):       ❌  Never committed:
-    app.py                      .env              ← your real key
-    services/generator.py       venv/             ← local packages
-    templates/index.html        __pycache__/
-    static/style.css            *.pyc
-    static/script.js
-    requirements.txt
-    .env.example               ← placeholder only
-    .gitignore
-    README.md
-```
-
-### Validating your setup before pushing to GitHub
-
-Run this quick checklist:
-
-```bash
-# 1. Confirm .env is gitignored (should print nothing if ignored)
-git check-ignore -v .env
-
-# 2. Make sure .env is NOT in staged files
-git status
-
-# 3. Verify .env.example has no real key
-grep "OPENAI_API_KEY" .env.example
-#    Expected output: OPENAI_API_KEY=your_openai_api_key_here
-```
-
-> **⚠ Warning:** If you accidentally committed a real key, rotate it immediately at https://platform.openai.com/api-keys — git history is permanent.
+**Ananya Chauhan**
+✨ Made using Gemini AI
 
 ---
-
-## 🧰 Tech Stack
-
-| Layer    | Technology                    |
-|----------|-------------------------------|
-| Backend  | Python, Flask                 |
-| AI       | OpenAI Python SDK (GPT-4o mini)|
-| Config   | python-dotenv                 |
-| Frontend | HTML5, Vanilla CSS, JavaScript|
-| Fonts    | Google Fonts (Inter + Lora)   |
-
----
-
-## 📝 Notes
-
-- Content generation typically takes **10–20 seconds** depending on OpenAI load.
-- GPT-4o mini is used for cost-efficiency; swap to `gpt-4o` in `generator.py` for higher quality.
-- Use `/health` endpoint (`http://127.0.0.1:5000/health`) to verify the server config without revealing your key.
-
----
-
-## 📄 License
-
-MIT — feel free to use, modify, and share.
