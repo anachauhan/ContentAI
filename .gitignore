@@ -1,0 +1,53 @@
+# ─────────────────────────────────────────────────────────────
+# .gitignore — AI Content Generator
+# ─────────────────────────────────────────────────────────────
+
+# ── SECRETS (NEVER commit these) ──────────────────────────
+.env
+.env.*
+# Allow the safe example template — it contains no real secrets
+!.env.example
+
+
+# ── PYTHON ────────────────────────────────────────────────
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]            # *.pyc  *.pyo  *.pyd
+*.pyo
+*.pyd
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+*.whl
+pip-log.txt
+pip-delete-this-directory.txt
+
+# ── TESTING & COVERAGE ────────────────────────────────────
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# ── EDITOR / IDE ──────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+
+# ── OS FILES ──────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+Desktop.ini
+ehthumbs.db
+
+# ── LOGS & TEMP ───────────────────────────────────────────
+*.log
+*.tmp
+*.bak
