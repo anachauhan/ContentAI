@@ -98,8 +98,6 @@ GEMINI_API_KEY=your_api_key_here
 python app.py
 ```
 
-Open in browser: **http://127.0.0.1:5000**
-
 ---
 
 ## 🔄 Usage
