@@ -1,12 +1,19 @@
+
 """
 app.py
-Flask application entry point for AI Content Generator.
+Flask application entry point for Multi-Provider AI Content Generator.
+
+Supported providers:
+    - Gemini
+    - OpenRouter
+    - Groq
+    - OpenAI
 
 Security:
-  - API key is loaded exclusively from .env via python-dotenv.
-  - No secrets are ever hardcoded or returned in HTTP responses.
-  - Startup validation exits immediately with a clear message if the key
-    is missing, preventing silent failures.
+    - API keys are loaded exclusively from .env.
+    - No API keys are hardcoded or returned in HTTP responses.
+    - Startup validation checks the selected provider's API key.
+    - Error responses do not expose API keys or stack traces.
 """
 
 import os
@@ -17,129 +24,227 @@ from flask import Flask, jsonify, render_template, request
 
 from services.generator import generate_all_content
 
-# ── Load environment variables from .env ──────────────────
+
+# ── Load environment variables ────────────────────────────
 # Must happen before any os.getenv() call.
 load_dotenv()
 
 
-# ── Startup API key validation ────────────────────────────
+# ── Supported AI providers ─────────────────────────────────
+PROVIDER_KEYS = {
+    "gemini": "GEMINI_API_KEY",
+    "openrouter": "OPENROUTER_API_KEY",
+    "groq": "GROQ_API_KEY",
+    "openai": "OPENAI_API_KEY"
+}
+
+
+# ── Startup API key validation ─────────────────────────────
 def _validate_api_key() -> None:
     """
-    Check that GEMINI_API_KEY is present and non-empty.
-    Exits with a clear, actionable message if it is missing.
-    The key value is NEVER printed or logged.
-    """
-    key = os.getenv("GEMINI_API_KEY", "").strip()
+    Validate the API key for the selected AI provider.
 
-    if not key:
+    Exits immediately if the provider is unsupported
+    or its API key is missing.
+    """
+
+    provider = os.getenv(
+        "AI_PROVIDER", "openrouter"
+    ).strip().lower()
+
+    # Check whether the provider is supported.
+    if provider not in PROVIDER_KEYS:
         print("\n" + "=" * 60)
-        print("  [ERROR] GEMINI_API_KEY is not set!")
+        print(f"  [ERROR] Unsupported AI provider: {provider}")
         print("=" * 60)
-        print("  To fix this:")
-        print("  1. Open (or create) the file:  ai_content_app/.env")
-        print("  2. Add the following line:")
-        print("       GEMINI_API_KEY=AIza...your-real-key...")
-        print("  3. Save and restart the server.")
-        print()
-        print("  You can get a key at: https://aistudio.google.com/app/apikey")
+        print("  Supported providers:")
+        print("  - gemini")
+        print("  - openrouter")
+        print("  - groq")
+        print("  - openai")
         print("=" * 60 + "\n")
         sys.exit(1)
 
-_validate_api_key()   # ← runs once at startup; exits before Flask starts if key is bad
+    # Get the environment variable for the selected provider.
+    key_name = PROVIDER_KEYS[provider]
+    api_key = os.getenv(key_name, "").strip()
+
+    if not api_key:
+        print("\n" + "=" * 60)
+        print(f"  [ERROR] {key_name} is not configured!")
+        print("=" * 60)
+        print("  To fix this:")
+        print("  1. Open your project's .env file.")
+        print(f"  2. Add {key_name}=your_actual_api_key")
+        print("  3. Save the file and restart the server.")
+        print("=" * 60 + "\n")
+        sys.exit(1)
+
+    print(f"\n[OK] Provider selected: {provider}")
+    print("[OK] API key detected and validated (value hidden)")
 
 
-# ── Flask app ─────────────────────────────────────────────
+# Validate once before starting Flask.
+_validate_api_key()
+
+
+# ── Flask application ─────────────────────────────────────
 app = Flask(__name__)
 
 
+# ── Home route ─────────────────────────────────────────────
 @app.route("/")
 def index():
     """Serve the main page."""
     return render_template("index.html")
 
 
+# ── Health check route ─────────────────────────────────────
 @app.route("/health")
 def health():
     """
-    GET /health — lightweight readiness probe.
-    Returns whether the API key is configured (not its value).
-    Safe to expose; never reveals the key.
+    GET /health
+
+    Returns:
+        Application status
+        Selected AI provider
+        Whether its API key is configured
+
+    Never exposes the API key.
     """
-    key_configured = bool(os.getenv("GEMINI_API_KEY", "").strip())
+
+    provider = os.getenv(
+        "AI_PROVIDER", "openrouter"
+    ).strip().lower()
+
+    key_name = PROVIDER_KEYS.get(provider)
+
+    key_configured = bool(
+        os.getenv(key_name, "").strip()
+    ) if key_name else False
+
     return jsonify({
         "status": "ok" if key_configured else "misconfigured",
-        "api_key_set": key_configured,
+        "provider": provider,
+        "api_key_set": key_configured
     }), 200 if key_configured else 503
 
 
+# ── Content generation route ──────────────────────────────
 @app.route("/generate", methods=["POST"])
 def generate():
     """
     POST /generate
-    Body (JSON): { "topic": "<user topic>" }
-    Returns:     { "blog": "...", "linkedin_post": "...", "summary": "..." }
 
-    Error responses never include the API key or internal stack traces.
+    Request JSON:
+        {
+            "topic": "Artificial Intelligence"
+        }
+
+    Response JSON:
+        {
+            "blog": "...",
+            "linkedin_post": "...",
+            "summary": "..."
+        }
+
+    Uses the provider selected through AI_PROVIDER in .env.
     """
+
     data = request.get_json(silent=True)
 
-    # ── Input validation ──────────────────────────────────
+    # ── Input validation ───────────────────────────────────
     if not data or not isinstance(data, dict):
-        return jsonify({"error": "Request body must be valid JSON."}), 400
+        return jsonify({
+            "error": "Request body must be valid JSON."
+        }), 400
 
     topic = data.get("topic", "")
+
     if not isinstance(topic, str) or not topic.strip():
-        return jsonify({"error": "Please provide a non-empty topic."}), 400
+        return jsonify({
+            "error": "Please provide a non-empty topic."
+        }), 400
 
     topic = topic.strip()
 
     if len(topic) < 3:
-        return jsonify({"error": "Topic is too short. Please be more descriptive."}), 400
+        return jsonify({
+            "error": "Topic is too short. Please be more descriptive."
+        }), 400
 
     if len(topic) > 300:
-        return jsonify({"error": "Topic is too long (max 300 characters)."}), 400
+        return jsonify({
+            "error": "Topic is too long (max 300 characters)."
+        }), 400
 
-    # ── Generate content ──────────────────────────────────
+    # ── Generate content ───────────────────────────────────
     try:
         content = generate_all_content(topic)
+
         return jsonify(content), 200
 
     except ValueError as exc:
-        # Raised when API key is missing inside generator (safety net)
-        return jsonify({"error": str(exc)}), 500
+        # Configuration errors, such as a missing API key.
+        print(f"Configuration error: {exc}")
+
+        return jsonify({
+            "error": str(exc)
+        }), 500
 
     except Exception as exc:
         exc_type = type(exc).__name__
-        exc_msg  = str(exc)
 
-        # Basic error mapping for Gemini/API errors
-        if "APIKey" in exc_type or "API key" in exc_msg:
+        provider = os.getenv(
+            "AI_PROVIDER", "openrouter"
+        ).strip().lower()
+
+        # Log only the exception type, never the API key.
+        print(
+            f"Generation failed for {provider}: {exc_type}"
+        )
+
+        if exc_type == "AuthenticationError":
             return jsonify({
-                "error": "Invalid API key. Check your .env file and restart the server."
+                "error": "Invalid API key. Check your .env file."
             }), 401
 
-        if "ResourceExhausted" in exc_type or "Quota" in exc_msg or "rate limit" in exc_msg.lower() or "429" in exc_msg:
+        if exc_type == "RateLimitError":
             return jsonify({
-                "error": "Gemini API rate limit reached or quota exceeded. Please wait a moment and try again."
+                "error": "API rate limit reached. Please try again later."
             }), 429
 
-        if "ServiceUnavailable" in exc_type or "connection" in exc_msg.lower():
+        if exc_type in (
+            "APIConnectionError",
+            "APITimeoutError"
+        ):
             return jsonify({
-                "error": "Could not reach the Gemini API. Check your internet connection."
+                "error": "Could not connect to the AI provider. Check your internet connection."
             }), 503
 
-        if "Content generation failed. Please try again." in exc_msg:
-            return jsonify({"error": exc_msg}), 500
-
-        # Generic fallback — message only, no stack trace exposed to client
-        return jsonify({"error": f"An error occurred: {exc_msg}"}), 500
+        return jsonify({
+            "error": "Content generation failed. Please try again."
+        }), 500
 
 
-# ── Entry point ───────────────────────────────────────────
+# ── Application entry point ───────────────────────────────
 if __name__ == "__main__":
-    port  = int(os.getenv("PORT", 5000))
-    debug = os.getenv("FLASK_DEBUG", "false").lower() == "true"
 
-    print(f"\n[OK] API key detected and validated (value hidden)")
-    print(f"Server running at http://127.0.0.1:{port}\n")
-    app.run(debug=debug, port=port)
+    port = int(os.getenv("PORT", 5000))
+
+    debug = (
+        os.getenv("FLASK_DEBUG", "false").lower() == "true"
+    )
+
+    provider = os.getenv(
+        "AI_PROVIDER", "openrouter"
+    ).strip().lower()
+
+    print(f"\nServer running with {provider} provider.")
+    print(f"URL: http://127.0.0.1:{port}\n")
+
+    app.run(
+        host="127.0.0.1",
+        port=port,
+        debug=debug
+    )
