@@ -1,5 +1,7 @@
 # 🤖 AI Content Generator
 
+🚀 **Live Demo:** [Try AI Content Generator](https://aicontentgen-five.vercel.app)
+
 A modern web application that transforms a single topic into a **blog article**, **LinkedIn post**, and **concise summary** using Google Gemini AI. Built with Flask and a clean, responsive UI for fast and efficient content creation.
 
 ---
